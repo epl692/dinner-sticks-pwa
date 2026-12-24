@@ -50,10 +50,19 @@ export function ImportExportPanel() {
         <Download aria-hidden="true" size="1.1em" />
         Export meal library as a file
       </button>
-      <button type="button" className="icon-button" onClick={() => fileInputRef.current?.click()}>
+      <button
+        type="button"
+        className="icon-button"
+        onClick={() => fileInputRef.current?.click()}
+        aria-label="Import meal library from a file — replaces all current pools and meal ideas"
+        aria-describedby="import-warning"
+      >
         <Upload aria-hidden="true" size="1.1em" />
-        Import meal library from a file — replaces all current pools and meal ideas
+        Import meal library from a file
       </button>
+      <p id="import-warning" className="hint">
+        Importing replaces all current pools and meal ideas.
+      </p>
       <input
         ref={fileInputRef}
         type="file"

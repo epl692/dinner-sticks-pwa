@@ -18,7 +18,7 @@ export function ReplaceCandidateList({
   }
 
   return (
-    <ul>
+    <ul className="candidate-list">
       {candidates.map((stick) => (
         <li key={stick.id}>
           <button type="button" onClick={() => onChoose(stick.id)}>

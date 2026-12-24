@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { usePoolsStore } from '../../../state/usePoolsStore'
 import { useNavigationStack } from '../../navigation/useNavigationStack'
 import { ConfirmDialog } from '../shared/ConfirmDialog'
+import { Jar } from '../shared/Jar'
+import { ScreenHeader } from '../shared/ScreenHeader'
 import { OverflowMenu } from '../shared/OverflowMenu'
 import { AddPoolForm } from './AddPoolForm'
 
@@ -36,11 +38,8 @@ export function PoolSwitcherScreen() {
   const poolPendingDelete = pools.find((p) => p.id === confirmDeleteId)
 
   return (
-    <main>
-      <button type="button" onClick={pop}>
-        Back
-      </button>
-      <h1>Pools</h1>
+    <main data-screen="pools">
+      <ScreenHeader title="Pools" onBack={pop} />
       <ul>
         {pools.map((pool) => {
           const isActive = pool.id === activePoolId
@@ -71,7 +70,11 @@ export function PoolSwitcherScreen() {
           }
 
           return (
-            <li key={pool.id} className="single-line">
+            <li
+              key={pool.id}
+              data-pool-id={pool.id}
+              className={isActive ? 'pool-row selected' : 'pool-row'}
+            >
               <button
                 type="button"
                 className="row-primary"
@@ -81,6 +84,7 @@ export function PoolSwitcherScreen() {
                   isActive ? `Active pool: ${pool.name}. Tap to switch.` : `Switch to ${pool.name}`
                 }
               >
+                <Jar stickIds={['a', 'b', 'c']} className="jar-small" />
                 <span className="row-primary-name">{pool.name}</span>
                 {isActive && <span className="row-fixed"> (active)</span>}
               </button>
