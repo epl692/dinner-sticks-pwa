@@ -30,7 +30,7 @@ export default defineConfig({
         short_name: 'Dinner Sticks',
         description: "Draw tonight's meal from your weekly pool of ideas.",
         theme_color: '#5B21B6',
-        background_color: '#ffffff',
+        background_color: '#e2f2ee',
         display: 'standalone',
         start_url: '/',
         icons: [
@@ -53,7 +53,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
       },
     }),
   ],

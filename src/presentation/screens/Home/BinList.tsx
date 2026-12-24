@@ -1,4 +1,6 @@
+import { Check } from 'lucide-react'
 import type { Stick } from '../../../domain/entities/stick'
+import { dipClass } from '../shared/dipClass'
 import { StickActionsMenu } from './StickActionsMenu'
 
 interface BinListProps {
@@ -10,28 +12,35 @@ interface BinListProps {
 
 export function BinList({ activeSticks, selectedStickId, onSelect, onMarkDone }: BinListProps) {
   return (
-    <ul className="bin-list">
+    <ul className="bin-list" aria-labelledby="week-heading">
       {activeSticks.map((stick) => {
         const selected = stick.id === selectedStickId
         return (
-          <li key={stick.id} className={selected ? 'selected single-line' : 'single-line'}>
+          <li
+            key={stick.id}
+            data-stick-id={stick.id}
+            className={`stick ${dipClass(stick.id)}${selected ? ' selected' : ''}`}
+            // A shuffle can pick a stick that's scrolled out of view.
+            ref={selected ? (el) => el?.scrollIntoView?.({ block: 'nearest' }) : undefined}
+          >
             <button
               type="button"
-              className="row-primary"
+              className="stick-name"
               onClick={() => onSelect(stick.id)}
               aria-pressed={selected}
               aria-label={`${stick.name}, in this week's plan${selected ? ', selected' : ''}`}
             >
-              <span className="row-primary-name">{stick.name}</span>
-              {selected && <span className="state-hint row-fixed"> — selected</span>}
+              <span className="stick-name-text">{stick.name}</span>
+              {selected && <span className="pick-tag">Tonight's pick</span>}
             </button>
             {selected && (
               <button
                 type="button"
-                className="row-fixed"
+                className="done-button row-fixed"
                 onClick={() => onMarkDone(stick.id)}
                 aria-label={`Mark ${stick.name} as done and remove from this week's plan`}
               >
+                <Check aria-hidden="true" size="1.1em" />
                 Done
               </button>
             )}

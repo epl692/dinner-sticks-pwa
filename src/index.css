@@ -1,10 +1,7 @@
 :root {
   color-scheme: light dark;
-  font:
-    16px/1.5 system-ui,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
+  font: 1.0625rem/1.5 var(--font-body);
+  -webkit-text-size-adjust: 100%;
 }
 
 * {

@@ -1,7 +1,10 @@
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useSticksStore } from '../../../state/useSticksStore'
 import { useNavigationStack } from '../../navigation/useNavigationStack'
 import { EmptyState } from '../shared/EmptyState'
+import { Jar } from '../shared/Jar'
+import { ScreenHeader } from '../shared/ScreenHeader'
 import { StickEditorForm } from '../shared/StickEditorForm'
 import { ImportExportPanel } from './ImportExportPanel'
 import { StickListItem } from './StickListItem'
@@ -21,7 +24,7 @@ export function PoolManagementScreen() {
 
   if (mode.kind === 'add') {
     return (
-      <main>
+      <main data-screen="add-meal">
         <h1>Add a meal idea</h1>
         <StickEditorForm
           submitLabel="Add"
@@ -36,7 +39,7 @@ export function PoolManagementScreen() {
   if (mode.kind === 'edit') {
     const stick = sticks.find((s) => s.id === mode.stickId)!
     return (
-      <main>
+      <main data-screen="edit-meal">
         <h1>Edit meal idea</h1>
         <StickEditorForm
           initialName={stick.name}
@@ -50,20 +53,27 @@ export function PoolManagementScreen() {
   }
 
   return (
-    <main>
-      <button type="button" onClick={pop}>
-        Back
-      </button>
-      <h1>Meal ideas</h1>
+    <main data-screen="meal-ideas">
+      <ScreenHeader title="Meal ideas" onBack={pop} />
       {sorted.length === 0 ? (
-        <EmptyState
-          message="No meal ideas yet — add one"
-          actionLabel="Add a meal idea"
-          onAction={() => setMode({ kind: 'add' })}
-        />
+        <>
+          <div className="jar-stage">
+            <Jar stickIds={[]} />
+          </div>
+          <EmptyState
+            message="No meal ideas yet — add one"
+            actionLabel="Add a meal idea"
+            onAction={() => setMode({ kind: 'add' })}
+          />
+        </>
       ) : (
         <>
-          <ul>
+          <button type="button" className="primary" onClick={() => setMode({ kind: 'add' })}>
+            <Plus aria-hidden="true" size="1.2em" />
+            Add a meal idea
+          </button>
+          <p className="hint">{sorted.length} in the jar</p>
+          <ul aria-label="Meal ideas in this pool">
             {sorted.map((stick) => (
               <StickListItem
                 key={stick.id}
@@ -73,9 +83,6 @@ export function PoolManagementScreen() {
               />
             ))}
           </ul>
-          <button type="button" onClick={() => setMode({ kind: 'add' })}>
-            Add a meal idea
-          </button>
         </>
       )}
       <ImportExportPanel />

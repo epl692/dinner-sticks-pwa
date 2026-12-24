@@ -88,8 +88,8 @@ export function FamilyScreen() {
   }
 
   return (
-    <main>
-      <button type="button" onClick={pop} aria-label="Back">
+    <main data-screen="family">
+      <button type="button" className="quiet" onClick={pop} aria-label="Back">
         ← Back
       </button>
       <h1>{familyName}</h1>

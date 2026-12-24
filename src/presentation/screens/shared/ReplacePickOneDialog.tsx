@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { getReplaceCandidates } from '../../../domain/rules/replace'
 import { useBinStore } from '../../../state/useBinStore'
 import { useSticksStore } from '../../../state/useSticksStore'
@@ -13,6 +13,7 @@ interface ReplacePickOneDialogProps {
 /** "Pick one" mode of Replace (§4.4) — shares ReplaceCandidateList with Add. */
 export function ReplacePickOneDialog({ open, stickId, onClose }: ReplacePickOneDialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
   const bin = useBinStore((s) => s.bin)
   const sticks = useSticksStore((s) => s.sticks)
   const replaceWithChoice = useBinStore((s) => s.replaceWithChoice)
@@ -35,8 +36,8 @@ export function ReplacePickOneDialog({ open, stickId, onClose }: ReplacePickOneD
   }
 
   return (
-    <dialog ref={ref} onCancel={onClose} onClose={onClose} aria-labelledby="replace-pick-one-title">
-      <h2 id="replace-pick-one-title">Choose a replacement</h2>
+    <dialog ref={ref} onCancel={onClose} onClose={onClose} aria-labelledby={titleId}>
+      <h2 id={titleId}>Choose a replacement</h2>
       <ReplaceCandidateList
         candidates={candidates}
         onChoose={handleChoose}

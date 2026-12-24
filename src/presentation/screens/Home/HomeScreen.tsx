@@ -1,3 +1,4 @@
+import { ChevronDown, Pencil, Plus, RotateCcw, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useFamilyStore } from '../../../state/useFamilyStore'
 import { filterActiveDisplayable } from '../../../domain/rules/staleReferences'
@@ -7,6 +8,7 @@ import { useSticksStore } from '../../../state/useSticksStore'
 import { useNavigationStack } from '../../navigation/useNavigationStack'
 import { AddStickToBinDialog } from '../shared/AddStickToBinDialog'
 import { EmptyState } from '../shared/EmptyState'
+import { Jar } from '../shared/Jar'
 import { BinList } from './BinList'
 import { LINK_TEXT } from '../Family/linkText'
 import { RandomPickButton } from './RandomPickButton'
@@ -38,24 +40,44 @@ export function HomeScreen() {
     setSelectedStickId(null)
   }
 
-  return (
-    <main>
-      <button
-        type="button"
-        onClick={() => push('family')}
-        aria-label={`Family: ${familyName ?? ''}. ${LINK_TEXT[link]}. Open family and sharing.`}
-      >
-        {familyName ?? 'Family'} ·{' '}
-        {link === 'online' ? 'Synced' : link === 'connecting' ? 'Connecting' : 'Offline'}
-      </button>
+  const selectedStick = activeSticks.find((s) => s.id === selectedStickId)
 
-      <button
-        type="button"
-        onClick={() => push('poolSwitcher')}
-        aria-label={`Active pool: ${activePool?.name ?? ''}. Tap to switch.`}
-      >
-        {activePool?.name}
-      </button>
+  return (
+    <main data-screen="home">
+      <header className="top-bar">
+        <button
+          type="button"
+          className="tape-label"
+          onClick={() => push('poolSwitcher')}
+          aria-label={`Active pool: ${activePool?.name ?? ''}. Tap to switch.`}
+        >
+          {activePool?.name}
+          <ChevronDown aria-hidden="true" size="1em" />
+        </button>
+
+        <button
+          type="button"
+          className="quiet family-chip"
+          onClick={() => push('family')}
+          aria-label={`Family: ${familyName ?? ''}. ${LINK_TEXT[link]}. Open family and sharing.`}
+        >
+          <Users aria-hidden="true" size="1.1em" />
+          <span>
+            {familyName ?? 'Family'}
+            <span className="hint">
+              {link === 'online' ? 'Synced' : link === 'connecting' ? 'Connecting' : 'Offline'}
+            </span>
+          </span>
+        </button>
+      </header>
+
+      <h1 id="week-heading">This week's sticks</h1>
+      {/* Says the pick and what's left, for screen readers and automated agents. */}
+      <p className="visually-hidden" aria-live="polite">
+        {selectedStick
+          ? `Tonight's pick: ${selectedStick.name}.`
+          : `${activeSticks.length} meals left in this week's plan.`}
+      </p>
 
       {!activePool ? (
         <EmptyState
@@ -64,14 +86,21 @@ export function HomeScreen() {
           onAction={() => push('poolSwitcher')}
         />
       ) : activeSticks.length === 0 ? (
-        <EmptyState
-          message="No meals planned this week"
-          actionLabel="Start a weekly draw"
-          onAction={() => push('weeklyDraw')}
-        />
+        <>
+          <div className="jar-stage">
+            <Jar stickIds={sticks.map((s) => s.id)} />
+          </div>
+          <EmptyState
+            message="No meals planned this week"
+            actionLabel="Start a weekly draw"
+            onAction={() => push('weeklyDraw')}
+          />
+        </>
       ) : (
         <>
-          <RandomPickButton disabled={activeSticks.length === 0} onPick={handleRandomPick} />
+          <div className="jar-stage">
+            <RandomPickButton stickIds={activeSticks.map((s) => s.id)} onPick={handleRandomPick} />
+          </div>
           <BinList
             activeSticks={activeSticks}
             selectedStickId={selectedStickId}
@@ -81,21 +110,26 @@ export function HomeScreen() {
         </>
       )}
 
-      {bin && (
-        <button type="button" onClick={() => setAddDialogOpen(true)}>
-          Add a meal to this week's plan
-        </button>
-      )}
+      <nav className="action-grid" aria-label="Plan and meal ideas">
+        {bin && (
+          <button type="button" onClick={() => setAddDialogOpen(true)}>
+            <Plus aria-hidden="true" size="1.2em" />
+            Add a meal to this week's plan
+          </button>
+        )}
 
-      {activeSticks.length > 0 && (
-        <button type="button" onClick={() => push('weeklyDraw')}>
-          Start a new weekly draw
-        </button>
-      )}
+        {activeSticks.length > 0 && (
+          <button type="button" onClick={() => push('weeklyDraw')}>
+            <RotateCcw aria-hidden="true" size="1.1em" />
+            Start a new weekly draw
+          </button>
+        )}
 
-      <button type="button" onClick={() => push('poolManagement')}>
-        Manage meal ideas
-      </button>
+        <button type="button" onClick={() => push('poolManagement')}>
+          <Pencil aria-hidden="true" size="1.1em" />
+          Manage meal ideas
+        </button>
+      </nav>
 
       <AddStickToBinDialog open={addDialogOpen} onClose={() => setAddDialogOpen(false)} />
     </main>

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useFamilyStore } from '../../../state/useFamilyStore'
+import { Jar } from '../shared/Jar'
 import { RelaySettings } from '../shared/RelaySettings'
 
 /**
@@ -46,7 +47,10 @@ export function SetupScreen() {
   }
 
   return (
-    <main>
+    <main data-screen="setup">
+      <div className="jar-stage">
+        <Jar stickIds={['a', 'b', 'c', 'd', 'e']} />
+      </div>
       <h1>Dinner Sticks</h1>
       <p>
         Share your meal ideas and weekly plan with your family. There are no accounts or passwords:

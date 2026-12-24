@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 
 interface ConfirmDialogProps {
   open: boolean
@@ -27,6 +27,8 @@ export function ConfirmDialog({
   onCancel,
 }: ConfirmDialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
+  // Several of these are mounted at once (one per row), so ids must differ.
+  const titleId = useId()
 
   useEffect(() => {
     const dialog = ref.current
@@ -39,8 +41,8 @@ export function ConfirmDialog({
   }, [open])
 
   return (
-    <dialog ref={ref} onCancel={onCancel} onClose={onCancel} aria-labelledby="confirm-dialog-title">
-      <h2 id="confirm-dialog-title">{title}</h2>
+    <dialog ref={ref} onCancel={onCancel} onClose={onCancel} aria-labelledby={titleId}>
+      <h2 id={titleId}>{title}</h2>
       <p>{description}</p>
       <div className="dialog-actions">
         <button type="button" onClick={onCancel}>

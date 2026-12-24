@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Stick } from '../../../domain/entities/stick'
 import { ConfirmDialog } from '../shared/ConfirmDialog'
+import { dipClass } from '../shared/dipClass'
 import { OverflowMenu } from '../shared/OverflowMenu'
 
 interface StickListItemProps {
@@ -13,9 +14,9 @@ export function StickListItem({ stick, onEdit, onDelete }: StickListItemProps) {
   const [confirmOpen, setConfirmOpen] = useState(false)
 
   return (
-    <li className="single-line">
-      <span className="row-primary row-primary-name" aria-label={`${stick.name}, meal idea`}>
-        {stick.name}
+    <li data-stick-id={stick.id} className={`stick ${dipClass(stick.id)}`}>
+      <span className="stick-name" role="group" aria-label={`${stick.name}, meal idea`}>
+        <span className="stick-name-text">{stick.name}</span>
       </span>
       <OverflowMenu
         triggerAriaLabel={`${stick.name} actions`}

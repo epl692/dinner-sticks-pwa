@@ -6,6 +6,7 @@ import { useSelectionSessionStore } from '../../../state/useSelectionSessionStor
 import { useSticksStore } from '../../../state/useSticksStore'
 import { useNavigationStack } from '../../navigation/useNavigationStack'
 import { ConfirmDialog } from '../shared/ConfirmDialog'
+import { Jar } from '../shared/Jar'
 import { DrawnStickCard } from './DrawnStickCard'
 
 export function WeeklyDrawScreen() {
@@ -35,6 +36,18 @@ export function WeeklyDrawScreen() {
     : false
 
   const [awaitingReplaceConfirm, setAwaitingReplaceConfirm] = useState(existingBin !== null)
+
+  const [announcement, setAnnouncement] = useState('')
+
+  /** Says what left and what arrived, since the tapped button disappears with its stick. */
+  function handleDiscard(stickId: string, name: string) {
+    const before = useSelectionSessionStore.getState().session?.drawnStickIds ?? []
+    discard(stickId)
+    const after = useSelectionSessionStore.getState().session?.drawnStickIds ?? []
+    const arrived = after.find((id) => !before.includes(id))
+    const next = arrived ? sticks.find((s) => s.id === arrived) : undefined
+    setAnnouncement(next ? `Put back ${name}. Drew ${next.name}.` : `Put back ${name}.`)
+  }
 
   useEffect(() => {
     if (!activePoolId) return
@@ -90,30 +103,53 @@ export function WeeklyDrawScreen() {
     reset('home')
   }
 
+  // Sticks still in the jar: not in this draw and not already put back.
+  const inJar = sticks
+    .map((s) => s.id)
+    .filter(
+      (id) => !session?.drawnStickIds.includes(id) && !session?.discardedStickIds.includes(id),
+    )
+
   return (
-    <main>
+    <main data-screen="weekly-draw">
       <h1>This week's draw</h1>
+      <p className="hint">Keep the sticks you like. Discard one to draw another.</p>
+      <div className="jar-stage">
+        <Jar stickIds={inJar} />
+      </div>
       {reducedCount !== null && (
         <p>
           Your pool only has {reducedCount} meal idea{reducedCount === 1 ? '' : 's'}, so that's what
           got drawn.
         </p>
       )}
-      <ul>
+      <ul className="dealt" aria-label="Drawn meals">
         {drawnSticks.map((stick) => (
-          <DrawnStickCard key={stick.id} stick={stick} onDiscard={() => discard(stick.id)} />
+          <DrawnStickCard
+            key={stick.id}
+            stick={stick}
+            onDiscard={() => handleDiscard(stick.id, stick.name)}
+          />
         ))}
       </ul>
+      <p className="visually-hidden" aria-live="polite">
+        {announcement}
+      </p>
       {session && session.discardedStickIds.length > 0 && !hasEligibleRemaining && (
         <p role="status">
           Every remaining meal idea has been discarded — confirm this smaller set or cancel.
         </p>
       )}
-      <div className="dialog-actions">
+      <div className="action-bar">
         <button type="button" onClick={handleCancel}>
           Cancel
         </button>
-        <button type="button" onClick={handleConfirm} disabled={drawnSticks.length === 0}>
+        <button
+          type="button"
+          className="primary"
+          onClick={handleConfirm}
+          disabled={drawnSticks.length === 0}
+        >
           Confirm
         </button>
       </div>
